@@ -2,6 +2,8 @@ import {
   createContext,
   useContext,
   useCallback,
+  memo,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -104,7 +106,7 @@ function StoreList() {
           <StoreListItem
             key={store.storeName}
             store={store}
-            homeStore={homeStore}
+            isHomeStore={homeStore === store.storeName}
             setUserHomeStore={setUserHomeStore}
           />
         );
@@ -113,9 +115,9 @@ function StoreList() {
   );
 }
 
-const StoreListItem = function StoreListItem({
+const StoreListItem = memo(function StoreListItem({
   store,
-  homeStore,
+  isHomeStore,
   setUserHomeStore,
 }) {
   const updates = useRef(0);
@@ -141,7 +143,7 @@ const StoreListItem = function StoreListItem({
         <StoreMap storeName={store.storeName} location={store.location} />
       </CardBody>
       <CardFooter background="light-3" pad="small">
-        {homeStore === store.storeName ? (
+        {isHomeStore ? (
           <Tag value="this is your store" />
         ) : (
           <Button
@@ -153,7 +155,7 @@ const StoreListItem = function StoreListItem({
       </CardFooter>
     </Card>
   );
-};
+});
 
 function StoreMap({ storeName, location }) {
   return (
@@ -201,13 +203,27 @@ const StorePersonalization = ({ children }) => {
     setHomeStore(storeName);
   }, []);
 
-  const contextValue = {
-    userLocation: { lat: latlon?.[0] ?? null, lon: latlon?.[1] ?? null },
-    homeStore,
-    requestUserLocation,
-    resetUserLocation,
-    setUserHomeStore,
-  };
+  const userLocation = useMemo(
+    () => ({ lat: latlon?.[0] ?? null, lon: latlon?.[1] ?? null }),
+    [latlon]
+  );
+
+  const contextValue = useMemo(
+    () => ({
+      userLocation,
+      homeStore,
+      requestUserLocation,
+      resetUserLocation,
+      setUserHomeStore,
+    }),
+    [
+      userLocation,
+      homeStore,
+      requestUserLocation,
+      resetUserLocation,
+      setUserHomeStore,
+    ]
+  );
 
   return (
     <StorePersonalizationContext.Provider value={contextValue}>
