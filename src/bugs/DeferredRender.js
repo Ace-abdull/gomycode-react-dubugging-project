@@ -1,4 +1,4 @@
-import { useCallback, useState, useMemo, Profiler } from "react";
+import { memo, useCallback, useState, useMemo, Profiler } from "react";
 import { Box, Heading, Text, TextInput } from "grommet";
 import { FormSearch } from "grommet-icons";
 
@@ -91,14 +91,9 @@ const DefiantDamselfly = () => {
   );
 };
 
-function AddressLabel({ address }) {
-  let startTime = performance.now();
-  while (performance.now() - startTime < 50) {
-    // Do nothing for 50 ms to emulate extremely slow code
-  }
-
+const AddressLabel = memo(function AddressLabel({ address }) {
   return <Text>{address}</Text>;
-}
+});
 
 function UpdateTimeline({ updates }) {
   const maxUpdateTime = updates.reduce((acc, next) => {
