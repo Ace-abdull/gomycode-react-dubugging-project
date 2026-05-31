@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Button, Heading, Text, Box, ThumbsRating } from "grommet";
 import { AddCircle, SubtractCircle } from "grommet-icons";
 
@@ -9,7 +9,7 @@ const Bug = () => {
   const initialState = {
     liked: null,
     likedBy: ["Bugcatcher Laura", "Grubeater Kelly"],
-    level: null,
+    level: 1,
   };
 
   return (
@@ -39,11 +39,15 @@ const PilferingPillbug = (props) => {
   const handleOnLikeChange = (likeState) => {
     setLikeStatus(likeState);
 
-    if (currentlyLikedBy.indexOf("Buglearner Anonymous") < 0) {
-      setCurrentlyLikedBy(["Buglearner Anonymous", ...currentlyLikedBy]);
+    if (likeState === "like") {
+      setCurrentlyLikedBy((likedBy) =>
+        likedBy.includes("Buglearner Anonymous")
+          ? likedBy
+          : ["Buglearner Anonymous", ...likedBy]
+      );
     } else {
-      setCurrentlyLikedBy(
-        currentlyLikedBy.filter((by) => by !== "Buglearner Anonymous")
+      setCurrentlyLikedBy((likedBy) =>
+        likedBy.filter((by) => by !== "Buglearner Anonymous")
       );
     }
   };
@@ -84,7 +88,10 @@ const PilferingPillbug = (props) => {
         level={purchaseLevel}
       />
       {purchaseLevel ? (
-        <PurchaseSummary level={purchaseLevel} liked={likeStatus} />
+        <PurchaseSummary
+          purchaseLevel={purchaseLevel}
+          purchaseLikability={likeStatus}
+        />
       ) : null}
     </>
   );
@@ -190,7 +197,7 @@ function PurchaseSummary({ purchaseLevel, purchaseLikability, ...props }) {
 
       <Text data-test="summary" color="text-weak">
         You are purchasing a level {purchaseLevel} {bug.name} that you{" "}
-        {purchaseLikability ?? "haven't decided if you like or not"}
+        {purchaseLikability ?? "haven't decided if you like or dislike"}
       </Text>
     </>
   );
