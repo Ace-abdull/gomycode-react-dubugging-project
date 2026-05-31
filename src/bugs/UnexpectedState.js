@@ -8,7 +8,7 @@ import { expect, useBugTest } from "./tests";
 const Bug = () => {
   return (
     <Template bug={bug}>
-      <ShySpider />
+      <ShySpider level={1} />
     </Template>
   );
 };
@@ -49,15 +49,21 @@ const ShySpider = (props) => {
 };
 
 function BugAttributes({ initialLevel, onLevelChange }) {
-  let currentLevel = useState(initialLevel);
+  const [currentLevel, setCurrentLevel] = useState(initialLevel);
 
   const onLevelUp = () => {
-    currentLevel += 1;
-    onLevelChange(currentLevel);
+    setCurrentLevel((level) => {
+      const nextLevel = level + 1;
+      onLevelChange(nextLevel);
+      return nextLevel;
+    });
   };
   const onLevelDown = () => {
-    currentLevel -= 1;
-    onLevelChange(currentLevel);
+    setCurrentLevel((level) => {
+      const nextLevel = level - 1;
+      onLevelChange(nextLevel);
+      return nextLevel;
+    });
   };
 
   return (
