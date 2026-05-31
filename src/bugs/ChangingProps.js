@@ -50,14 +50,11 @@ const CrimsonCaterpillar = ({ attributes }) => {
 };
 
 const LikeButton = ({ liked }) => {
-  let likeValue = liked === null ? null : liked ? "like" : "dislike";
+  const [likeValue, setLikeValue] = useState(
+    liked === null ? null : liked ? "like" : "dislike"
+  );
   const handleOnChange = (event) => {
-    const isLiked = event.target.value === "like";
-    if (isLiked) {
-      likeValue = "like";
-    } else {
-      likeValue = "dislike";
-    }
+    setLikeValue(event.target.value);
   };
 
   useBugTest("should be liked", ({ findByTestId }) => {
@@ -85,11 +82,12 @@ function BugAttributes({ attributes }) {
   const [hasLeveledUp, setHasLeveledUp] = useState(false);
   const [hasLeveledDown, setHasLeveledDown] = useState(false);
 
-  Object.entries(attributes).forEach(([key, value]) => {
-    if (typeof value === "number") {
-      attributes[key] = value + (level - 1) * 2;
-    }
-  });
+  const leveledAttributes = Object.fromEntries(
+    Object.entries(attributes).map(([key, value]) => [
+      key,
+      typeof value === "number" ? value + (level - 1) * 2 : value,
+    ])
+  );
 
   useEffect(() => {
     if (level > 1) {
@@ -136,7 +134,7 @@ function BugAttributes({ attributes }) {
         />
       </Box>
       <NameValueList>
-        {Object.entries(attributes).map(([key, value]) => (
+        {Object.entries(leveledAttributes).map(([key, value]) => (
           <NameValuePair key={key} name={key}>
             <Text color="text-strong" data-test={`attribute: ${key}`}>
               {typeof value === "object" ? value.join(", ") : value}
