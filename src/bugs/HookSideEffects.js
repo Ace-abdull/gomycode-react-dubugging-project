@@ -19,14 +19,13 @@ const HuggableHoneybee = () => {
   const {
     data: promotion,
     isFetched,
-    isFetching,
     refetch,
   } = useQuery({
     queryKey: ["promotion", { name: bug.name }],
     placeholderData: [],
     queryFn: ({ queryKey: [, { name }] }) => fetchBugByName(name),
     select: (data) => data?.promotion ?? [],
-    onSuccess: () => setFetchCount(count => count + 1)
+    onSuccess: () => setFetchCount((count) => count + 1),
   });
 
   useBugTest("should display quantity picker", ({ findByTestId }) => {
@@ -41,9 +40,7 @@ const HuggableHoneybee = () => {
     <>
       <Heading level={3}>{bug.name}</Heading>
       {isFetched && <Price price={bug.price} promotion={promotion} />}
-      {!isFetching && (
-        <QuantityPicker initialQuantity={1} onQuantityChange={refetch} />
-      )}
+      <QuantityPicker initialQuantity={1} onQuantityChange={refetch} />
     </>
   );
 };
@@ -92,9 +89,11 @@ function SaleTimer({ expiresInMs }) {
   const [saleCountdown, setSaleCountdown] = useState(expiresInMs);
 
   useEffect(() => {
-    setInterval(() => {
+    const intervalId = setInterval(() => {
       setSaleCountdown((countdown) => countdown - 1000);
     }, 1000);
+
+    return () => clearInterval(intervalId);
   }, []);
 
   useEffect(() => {
@@ -127,7 +126,7 @@ function formatMillisecondsAsDuration(milliseconds) {
 
 function QuantityPicker({ initialQuantity = 1, onQuantityChange }) {
   const [quantity, setQuantity] = useState(initialQuantity);
-  const { eventsSent } = useTrackAnalytics();
+  const { eventsSent, track } = useTrackAnalytics();
 
   useEffect(() => {
     onQuantityChange(quantity);
@@ -162,14 +161,12 @@ function QuantityPicker({ initialQuantity = 1, onQuantityChange }) {
           icon={<AddCircle />}
         />
       </Box>
-      <QuantityTracking quantity={quantity} />
+      <QuantityTracking quantity={quantity} track={track} />
     </Box>
   );
 }
 
-function QuantityTracking({ quantity }) {
-  const { track } = useTrackAnalytics();
-
+function QuantityTracking({ quantity, track }) {
   useEffect(() => {
     track({
       event: "quantity_change",
@@ -182,10 +179,13 @@ function QuantityTracking({ quantity }) {
 
 function useTrackAnalytics() {
   const [eventBatch, setEventBatch] = useState([]);
+  const [eventsSent, setEventsSent] = useState(
+    window.__ANALYTICS_EVENTS__?.length ?? 0
+  );
 
   const track = useCallback((analyticsEvent) => {
     setEventBatch((batch) => [...batch, analyticsEvent]);
-  });
+  }, []);
 
   useEffect(() => {
     if (eventBatch.length > 5) {
@@ -195,13 +195,14 @@ function useTrackAnalytics() {
       );
       window.__ANALYTICS_EVENTS__ = window.__ANALYTICS_EVENTS__ ?? [];
       window.__ANALYTICS_EVENTS__.push(...eventBatch);
-      eventBatch.length = 0;
+      setEventsSent(window.__ANALYTICS_EVENTS__.length);
+      setEventBatch([]);
     }
   }, [eventBatch]);
 
   return {
     track,
-    eventsSent: window.__ANALYTICS_EVENTS__?.length ?? 0,
+    eventsSent,
   };
 }
 
