@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Button, Box, Text, Heading } from "grommet";
 import { AddCircle, SubtractCircle } from "grommet-icons";
 import { useQuery } from "@tanstack/react-query";
@@ -15,7 +15,7 @@ const Bug = () => {
 };
 
 const ExtravagantEmeraldAshBorer = () => {
-  const { isFetching, refetch } = useQuery({
+  const { refetch } = useQuery({
     queryKey: ["promotion", { name: bug.name }],
     placeholderData: [],
     queryFn: ({ queryKey: [, { name }] }) => fetchBugByName(name),
@@ -26,13 +26,14 @@ const ExtravagantEmeraldAshBorer = () => {
     expect(findByTestId("quantity")).to.exist;
   });
 
-  const handleOnQuantityChange = () => refetch();
+  const handleOnQuantityChange = useCallback(() => {
+    refetch();
+  }, [refetch]);
 
   return (
     <>
       <Heading level={3}>{bug.name}</Heading>
       <QuantityPicker
-        show={!isFetching}
         initialQuantity={1}
         onQuantityChange={handleOnQuantityChange}
       />
@@ -40,16 +41,12 @@ const ExtravagantEmeraldAshBorer = () => {
   );
 };
 
-function QuantityPicker({ show, initialQuantity = 1, onQuantityChange }) {
+function QuantityPicker({ initialQuantity = 1, onQuantityChange }) {
   const [quantity, setQuantity] = useState(initialQuantity);
 
   useEffect(() => {
     onQuantityChange(quantity);
   }, [onQuantityChange, quantity]);
-
-  if (!show) {
-    return null;
-  }
 
   return (
     <Box data-test="quantity">
