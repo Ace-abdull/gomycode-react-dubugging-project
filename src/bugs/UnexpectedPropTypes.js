@@ -14,10 +14,10 @@ const Bug = () => {
   return (
     <Template bug={bug}>
       <UnseenUmbrellaMoth
-        rating={0}
+        rating={3.5}
         reviewCount={35}
         inventoryCount={null}
-        popularity="trending"
+        popularity={POPULARITY.trending}
       />
     </Template>
   );
@@ -48,7 +48,9 @@ const UnseenUmbrellaMoth = ({ inventoryCount, rating, reviewCount, popularity })
       <Heading level={3}>{bug.name}</Heading>
       <Popularity popularity={popularity} />
       <Inventory inventoryCount={inventoryCount} />
-      {rating && <Rating rating={rating} reviewCount={reviewCount} />}
+      {rating !== null && rating !== undefined && (
+        <Rating rating={rating} reviewCount={reviewCount} />
+      )}
     </>
   );
 };
@@ -73,6 +75,14 @@ const Popularity = ({ popularity }) => {
 };
 
 const Inventory = ({ inventoryCount }) => {
+  if (inventoryCount === null || inventoryCount === undefined) {
+    return (
+      <Text data-test="inventory" color="green">
+        In Stock
+      </Text>
+    );
+  }
+
   if (inventoryCount === 0) {
     return (
       <Text data-test="inventory" color="red">
