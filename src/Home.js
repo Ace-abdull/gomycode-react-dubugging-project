@@ -33,7 +33,7 @@ const Index = () => {
         round="small"
         margin={{ top: "large", bottom: "medium" }}
         pad={{ left: "medium", bottom: "medium" }}
-        className="pageHeader-bees pageHeader-bees"
+        className="pageHeader-bees"
       >
         <PageHeader
           title="creepy crawly delights"
