@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Button, Box, Heading, Text } from "grommet";
 
 import Template from "./BugPageTemplate";
@@ -23,9 +23,7 @@ const Bug = () => {
 };
 
 const SilentStagBeetle = () => {
-  const [, setIsStrictMode] = useState(true);
   const disableStrictMode = useCallback(() => {
-    setIsStrictMode(false);
     renderWithoutStrictMode();
   }, []);
 
@@ -48,8 +46,10 @@ function MountCounter() {
   const [hasMounted, setHasMounted] = useState(false);
 
   useEffect(() => {
-    if (hasMounted) return;
-    console.log(bug.name, "has mounted");
+    if (hasMounted) {
+      return;
+    }
+
     mountCounter.current++;
     setHasMounted(true);
   }, [hasMounted]);
