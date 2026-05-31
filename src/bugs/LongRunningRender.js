@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, memo } from "react";
+import { useState, memo } from "react";
 import { Box, Button, Heading, Text } from "grommet";
 
 import Template from "./BugPageTemplate";
@@ -22,10 +22,6 @@ const LovableLadybug = () => {
     }
     setTabIndex(tabIndex);
   }
-
-  const onReviewsRender = useCallback(() => {
-    setCanCatch(false);
-  }, []);
 
   useBugTest(
     "should be able to catch while loading reviews",
@@ -52,7 +48,7 @@ const LovableLadybug = () => {
         />
       </Box>
       {tabIndex === 0 && <TabDetails />}
-      {tabIndex === 1 && <TabReviews onRender={onReviewsRender} />}
+      {tabIndex === 1 && !canCatch ? <TabReviews /> : null}
     </>
   );
 };
@@ -69,11 +65,7 @@ function TabDetails() {
   return <Text>{bug.subtitle}</Text>;
 }
 
-const TabReviews = memo(function TabReviews({ onRender }) {
-  useEffect(() => {
-    onRender();
-  }, [onRender]);
-
+const TabReviews = memo(function TabReviews() {
   const reviews = [];
 
   for (let i = 0; i < 500; i++) {
