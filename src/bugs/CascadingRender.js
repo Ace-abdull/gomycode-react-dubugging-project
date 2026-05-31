@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from "react";
+import { memo, useEffect, useState, useRef } from "react";
 import { Button, Heading, Text, Box, ThumbsRating } from "grommet";
 import { AddCircle, SubtractCircle, Favorite } from "grommet-icons";
 
@@ -134,19 +134,19 @@ function PurchaseSummary({ purchaseLevel, purchaseLikability }) {
   );
 }
 
-function AffectionateBadge() {
+const HEART_CLASSES = [
+  "heart float1",
+  "heart float2",
+  "heart float3",
+  "heart float4",
+];
+
+const AffectionateBadge = memo(function AffectionateBadge() {
   const mountCounter = useRef(0);
 
   useEffect(() => {
     mountCounter.current++;
   }, []);
-
-  const HEART_CLASSES = [
-    "heart float1",
-    "heart float2",
-    "heart float3",
-    "heart float4",
-  ];
 
   // Generate random number between 4 and 10
   const numHearts = Math.floor(Math.random() * (10 - 4 + 1)) + 4;
@@ -172,7 +172,7 @@ function AffectionateBadge() {
       </Box>
     </>
   );
-}
+});
 
 export const bug = {
   title: "Cascading Render",
