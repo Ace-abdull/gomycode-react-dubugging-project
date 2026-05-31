@@ -33,13 +33,12 @@ const DapperDragonfly = () => {
       <QuantityPicker
         initialQuantity={1}
         onQuantityChange={recalculatePrice}
-        price={price}
       />
     </>
   );
 };
 
-function QuantityPicker({ initialQuantity = 1, price, onQuantityChange }) {
+function QuantityPicker({ initialQuantity = 1, onQuantityChange }) {
   const [quantity, setQuantity] = useState(initialQuantity);
 
   useEffect(() => {
@@ -86,13 +85,7 @@ function formatAsCurrency(amount) {
 }
 
 function parseCurrencyAsAmount(currency) {
-  let amount = Number(currency.replace(/[^0-9.-]+/g, "")) * 100;
-
-  for (let i = 0; i < Math.pow(amount, 2.8); i++) {
-      Math.sqrt(i);
-  }
-
-  return amount;
+  return Number(currency.replace(/[^0-9.-]+/g, "")) * 100;
 }
 
 export const bug = {
